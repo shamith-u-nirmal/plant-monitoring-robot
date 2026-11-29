@@ -139,7 +139,7 @@ Short version (full steps in [docs/SETUP.md](docs/SETUP.md)):
 - Add wheel encoders and SLAM-based localisation instead of timed driving.
 - Add a flow sensor for exact water volumes, and ESP32 deep sleep to cut idle power.
 - Move the dashboard from the local hotspot to internet access.
-<p align="center"><img src="media/team.jpg" alt="Project team with the robot" height="320"> &nbsp; <img src="media/team-at-work.jpg" alt="Team working on the dashboard and code" height="320"></p>
+
 
 ## License
 
