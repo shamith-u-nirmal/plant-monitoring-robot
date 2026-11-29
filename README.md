@@ -140,11 +140,7 @@ Short version (full steps in [docs/SETUP.md](docs/SETUP.md)):
 - Add a flow sensor for exact water volumes, and ESP32 deep sleep to cut idle power.
 - Move the dashboard from the local hotspot to internet access.
 
-## Team
 
-Harthik, Mahamood Khan Nasir Khan, Shamith U Nirmal and KV Hemanth Kiran.
-
-Guided by Mr. Vinay B U and Mr. Adesh Padival, Department of Robotics and Automation Engineering, Sahyadri College of Engineering & Management, Mangaluru.
 
 <p align="center"><img src="media/team.jpg" alt="Project team with the robot" height="320"> &nbsp; <img src="media/team-at-work.jpg" alt="Team working on the dashboard and code" height="320"></p>
 
