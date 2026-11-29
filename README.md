@@ -11,7 +11,7 @@ Final-year project, Department of Robotics and Automation Engineering, Sahyadri 
 </p>
 <p align="center"><em>Left: the robot. Right: the smart irrigation unit.</em></p>
 
-> **Demo video:** the complete system was demonstrated working live to the judges, but no video was recorded at the time. A demo video will be added here.
+> **Demo video:** the complete system was demonstrated working live to the judges, but no video was recorded at the time. But the media while i was working on the robot is available in [media](media)):
 
 ---
 
