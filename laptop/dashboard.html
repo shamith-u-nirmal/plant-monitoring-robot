@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Farming</title>
+<style>
+:root{--forest:#14452F;--leaf:#2B6A4B;--cream:#FFF9DB;--ink:#17382A;--muted:#6B7A6F;--line:#EADFB0;
+  --ok:#1E6B3F;--okbg:#DDF0E3;--bad:#A3231B;--badbg:#FBE0DE;--maybe:#8A5D00;--maybebg:#FFF0C2;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;display:flex;min-height:100vh;background:var(--cream);color:var(--ink);font:15px/1.5 var(--sans)}
+aside{width:260px;flex:none;background:var(--forest);color:#DCEBE1;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 22px}
+.brand .logo{font-size:2rem}
+.brand b{display:block;font:700 1.15rem/1.2 var(--serif);color:#fff}
+.brand small{color:#9FD2B2;font-size:.78rem;line-height:1.2;display:block}
+nav a{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:6px;border-radius:12px;color:#DCEBE1;text-decoration:none;font-weight:500}
+nav a[aria-current=page]{background:#2B6A4B;color:#fff}
+nav a:hover{background:#1E5A3D}
+.robot{margin-top:auto;display:flex;gap:12px;align-items:center;padding:14px 8px;border-top:1px solid #2B5A44}
+.av{width:38px;height:38px;border-radius:50%;background:#2B6A4B;display:grid;place-items:center;font-weight:700;color:#fff}
+.robot small{display:block;color:#9FD2B2;font-size:.8rem}
+main{flex:1;min-width:0;padding:28px 32px 48px;max-width:1280px}
+h1{font:700 2.1rem/1.15 var(--serif);color:var(--forest);margin:0}
+.sub{color:var(--muted);margin:4px 0 22px}
+h2{font:700 1.35rem/1.2 var(--serif);color:var(--forest);margin:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 12px}
+.row a{color:var(--ok);font-weight:600;text-decoration:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.tile{border-radius:18px;padding:18px 20px;border:1px solid var(--c2);background:var(--c1);position:relative}
+.tile small{letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:600}
+.tile b{display:block;font:700 2rem/1.2 var(--serif);margin-top:6px;color:var(--cn,var(--forest))}
+.tile i{position:absolute;right:18px;top:16px;font-style:normal;font-size:1.6rem}
+.t1{--c1:#E8EBCB;--c2:#D6DAAE}.t2{--c1:#E3F2DB;--c2:#C9E5BE;--cn:var(--ok)}
+.t3{--c1:#FDE9E8;--c2:#F4C3C0;--cn:var(--bad)}.t4{--c1:#FFF8D6;--c2:#EFE2A3;--cn:var(--maybe)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+#liveCard{margin-top:20px}
+.live{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+.live.big{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:900px){.live,.live.big{grid-template-columns:1fr}}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#0D120F;aspect-ratio:4/3}
+.cam img{width:100%;height:100%;object-fit:contain;display:block}
+.cam .ph{position:absolute;inset:0;display:grid;place-items:center;color:#9FB5A6;text-align:center;padding:20px}
+.badge{position:absolute;left:12px;top:12px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.8rem;background:#fff;color:var(--muted)}
+.badge.on{background:var(--okbg);color:var(--ok)}
+.when{color:var(--muted);font-size:.85rem;margin:8px 2px 0}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:700;font-size:.8rem;background:var(--pb);color:var(--pc)}
+.healthy{--pb:var(--okbg);--pc:var(--ok);--st:var(--ok)}.diseased{--pb:var(--badbg);--pc:var(--bad);--st:var(--bad)}
+.uncertain{--pb:var(--maybebg);--pc:var(--maybe);--st:var(--maybe)}
+.res{font:700 1.5rem/1.25 var(--serif);color:var(--forest);margin:6px 0 4px}
+.muted{color:var(--muted)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 3.2rem;gap:2px 10px;margin:10px 0;font-size:.9rem}
+.bar .b{grid-column:1/-1;height:7px;border-radius:4px;background:#EFE9C8}
+.bar .b i{display:block;height:100%;border-radius:4px;background:var(--leaf)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:left;padding:0;cursor:pointer;font:inherit;color:inherit}
+.pc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#E8E2C0}
+.pc>div{padding:12px 14px 14px}
+.pc .nm{font:700 1.1rem/1.2 var(--serif);color:var(--forest)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty code{background:#F6F0CF;padding:2px 8px;border-radius:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters button,.filters select,.pillbtn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+dialog{width:min(760px,94vw);max-height:92vh;overflow:auto;padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(10,24,16,.55)}
+dialog .dl{padding:18px 22px 22px}
+#big{display:block;width:100%;max-height:55vh;object-fit:contain;background:#0D120F}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.hist button{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;background:none;border:1px solid var(--line);padding:5px;border-radius:12px;cursor:pointer}
+.hist button[aria-current=true]{border-color:var(--leaf);background:#F2F8EE}
+.hist img{width:56px;height:42px;object-fit:cover;border-radius:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:16px}
+.cols .card h2,.card h2{margin-bottom:6px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 20px;background:var(--leaf);color:#fff;cursor:pointer}
+.btn.stop{background:var(--bad)}.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.field{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.field input[type=number],.field select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;width:96px}
+label.field{flex-wrap:nowrap}
+.pad{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+#logBox{background:#0D120F;color:#CFE8D8;border-radius:12px;padding:12px;height:240px;overflow:auto;font:12.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#B8B8B8;margin-right:8px}.dot.on{background:#2FB36B}
+#stopBtn{margin:0 8px 12px;width:calc(100% - 16px);padding:14px;font-size:1rem}
+#nowBar{padding:10px 14px;border-radius:12px;background:#FFF0C2;color:#6A4800;font-weight:700;margin-bottom:12px}
+#nowBar::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#E0A100;margin-right:10px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){#nowBar::before{animation:none}}
+.box{position:absolute;border:3px solid #2FD27B;border-radius:6px;pointer-events:none}
+.lastscan{display:flex;gap:12px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.lastscan img{width:84px;height:63px;object-fit:cover;border-radius:10px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+@media(max-width:800px){body{flex-direction:column}aside{width:auto;height:auto;position:static;padding:12px}nav{display:flex;gap:6px;overflow-x:auto}
+  nav a{white-space:nowrap;margin:0}.robot{display:none}main{padding:20px 16px 40px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><span class="logo">🌱</span><div><b>Smart Farming</b><small>AI-Powered Farm Management</small></div></div>
+  <nav>
+    <a href="#dashboard" data-v="dashboard"><span>🌾</span>Dashboard</a>
+    <a href="#live" data-v="live"><span>📷</span>Live view</a>
+    <a href="#plants" data-v="plants"><span>🌱</span>Plants</a>
+    <a href="#control" data-v="control"><span>🤖</span>Robot control</a>
+    <a href="#irrigation" data-v="irrigation"><span>💧</span>Irrigation</a>
+    <a href="#history" data-v="history"><span>📋</span>Scan history</a>
+  </nav>
+  <button class="btn stop" id="stopBtn" hidden>■ STOP ROBOT</button>
+  <div class="robot"><span class="av">R</span><div><b>PMR robot</b><small id="robotState">Waiting for the camera</small></div></div>
+</aside>
+
+<main>
+  <h1 id="title">Farm Dashboard 🌾</h1>
+  <p class="sub" id="subtitle"></p>
+
+  <section id="vDashboard">
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <div id="slotDash"></div>
+
+  <section id="liveCard" class="card live" hidden>
+    <div>
+      <div id="nowBar" hidden></div>
+      <div class="cam"><img id="liveImg" alt="Live camera snapshot" hidden><div class="box" id="liveBox" hidden></div>
+        <div class="ph" id="livePh">No picture yet. On the Pi run <code>python3 live_sender.py</code> or add <code>--live</code> to teach_and_repeat.py.</div>
+        <span class="badge" id="liveBadge">Offline</span></div>
+      <p class="when" id="liveWhen"></p>
+    </div>
+    <div id="liveRes"></div>
+  </section>
+  <div id="slotLive"></div>
+  <div id="slotControl"></div>
+
+  <section id="vRecent">
+    <div class="row"><h2>Latest scans</h2><a href="#plants">View all →</a></div>
+    <div class="grid" id="gridRecent"></div>
+  </section>
+
+  <section id="vPlants" hidden>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="vControl" hidden>
+    <div class="card"><b><span class="dot" id="agentDot"></span><span id="agentText">Robot agent not connected</span></b>
+      <p class="muted" id="agentHelp" style="margin:6px 0 0">On the Pi run <code>python3 pi_agent.py</code> (after <code>source ~/pmr_ports.sh</code>).</p></div>
+    <div class="cols">
+      <div class="card"><h2>Scan run</h2>
+        <p class="muted">Drives the saved route and scans every plant. Results appear on this website.</p>
+        <label class="field"><input type="checkbox" id="optLeaf" checked> Crop the picture to the leaf</label>
+        <label class="field"><input type="checkbox" id="optLidar"> LiDAR obstacle stop</label>
+        <div class="field"><button class="btn" id="btnStart">▶ Start scan run</button><button class="btn stop" id="btnStop">■ Stop</button></div>
+        <p class="muted" id="routeText"></p></div>
+      <div class="card"><h2>Route for a row of pots</h2>
+        <div class="field"><label>Pots <input type="number" id="rPlants" value="3" min="1" max="30"></label>
+          <label>Seconds between pots <input type="number" id="rDrive" value="3" min="0.5" max="30" step="0.5"></label></div>
+        <div class="field"><label>Pots are on the <select id="rSide"><option>right</option><option>left</option><option value="none">front (scan straight ahead)</option></select></label></div>
+        <button class="btn alt" id="btnRoute">Create route</button></div>
+      <div class="card"><h2>Teach by driving</h2>
+        <p class="muted">Press Start, then drive the robot to each plant and press Scan. Finish saves the route.</p>
+        <div class="field"><button class="btn alt" id="btnTeach">Start teaching</button><button class="btn" id="btnDone">Finish and save</button></div>
+        <div class="field"><label>Seconds <input type="number" id="tSecs" value="1" min="0.1" max="10" step="0.1"></label></div>
+        <div class="pad" id="pad">
+          <button class="btn alt" data-t="f">▲ Forward</button><button class="btn alt" data-t="b">▼ Back</button>
+          <button class="btn alt" data-t="l 90">◀ Left 90°</button><button class="btn alt" data-t="r 90">Right 90° ▶</button>
+          <button class="btn alt" data-t="l 45">◀ Left 45°</button><button class="btn alt" data-t="r 45">Right 45° ▶</button>
+          <button class="btn" data-t="c" style="grid-column:1/-1">📷 Scan this plant</button></div></div>
+      <div class="card"><h2>Camera</h2>
+        <p class="muted">Show the live picture without driving (to aim the camera at a leaf).</p>
+        <button class="btn alt" id="btnPreview">Start camera preview</button></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Robot log</h2><pre id="logBox"></pre></div>
+  </section>
+
+  <section id="vIrrigation" hidden>
+    <div class="card"><b><span class="dot" id="irrDot"></span><span id="irrText">Irrigation node not connected</span></b>
+      <p class="muted" id="irrHelp" style="margin:6px 0 0">Power the irrigation ESP32 and check its Wi-Fi and server address (Serial Monitor: type <code>status</code>).</p></div>
+    <div class="tiles" id="irrTiles" style="margin-top:16px"></div>
+    <div class="cols">
+      <div class="card"><h2>Water now</h2>
+        <p class="muted">The ESP32 measures the amount itself (timed pump, or flow sensor if fitted) and stops by itself.</p>
+        <div class="field"><label>Amount (mL) <input type="number" id="irrMl" value="300" min="50" max="2000" step="50"></label></div>
+        <div class="field" id="irrPresets"><button class="btn alt" data-ml="100">100</button><button class="btn alt" data-ml="250">250</button><button class="btn alt" data-ml="500">500</button><button class="btn alt" data-ml="1000">1000</button></div>
+        <div class="field"><button class="btn" id="irrGo">💧 Water now</button><button class="btn stop" id="irrStop">■ Stop</button></div>
+        <label class="field"><input type="checkbox" id="irrAuto"> Automatic watering (the soil sensor decides)</label></div>
+      <div class="card"><h2>Progress</h2><div id="irrProg" class="muted"></div></div>
+      <div class="card"><h2>Recent events</h2><div id="irrEvents" class="muted"></div></div>
+    </div>
+  </section>
+
+  <section id="vHistory" hidden>
+    <div class="card scroll"><table>
+      <thead><tr><th>Time</th><th>Plant</th><th>Crop</th><th>Result</th><th>Confidence</th><th>Status</th></tr></thead>
+      <tbody id="log"></tbody>
+    </table></div>
+    <p class="muted">A scan under 60% confidence is shown as uncertain rather than healthy or diseased.</p>
+  </section>
+
+  <div class="empty" id="empty" hidden>No scans yet. Start the robot with <code>python3 teach_and_repeat.py replay</code>
+    or send a photo with <code>python3 send_test_frame.py --plant 1</code>.</div>
+</main>
+
+<dialog id="dlg">
+  <img id="big" alt="Leaf photo">
+  <div class="dl">
+    <button class="pillbtn" id="closeBtn" style="float:right">Close</button>
+    <h2 id="dTitle"></h2>
+    <p class="res" id="dRes" style="font-size:1.2rem"></p>
+    <div id="dBars"></div>
+    <h2 style="margin-top:18px;font-size:1.1rem">Scans of this plant</h2>
+    <div class="hist" id="dHist"></div>
+  </div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const STATUS = {healthy:"Healthy", diseased:"Diseased", uncertain:"Uncertain"};
+const VIEWS = {
+  dashboard:["Farm Dashboard 🌾","Real-time overview of your crops and fields"],
+  live:["Live View 📷","The robot's camera, a new picture about every second, classified as it arrives"],
+  plants:["Plants 🌱","The latest scan of every plant"],
+  history:["Scan History 📋","Every scan, newest first"],
+  control:["Robot Control 🤖","Start, stop and teach the robot from this page"],
+  irrigation:["Smart Irrigation 💧","Water in measured amounts and watch the soil and the tank"]};
+let scans = [], view = "dashboard", statusFilter = "all", cropFilter = "all", openPlant = null, shown = null, liveTs = 0;
+
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const plantName = p => p === "unlabelled" ? "Unlabelled scan" : "Plant " + p;
+const pct = c => Math.round(c * 100) + "%";
+function when(ts){ const d = new Date(ts*1000), t = d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString([], {day:"numeric",month:"short"}) + " " + t; }
+function ago(ts){ const s = Math.max(0, Date.now()/1000 - ts);
+  return s < 60 ? "just now" : s < 3600 ? Math.round(s/60) + " min ago" : s < 86400 ? Math.round(s/3600) + " h ago" : when(ts); }
+const pill = st => el("span", "pill " + st, STATUS[st]);
+const keep = s => (statusFilter === "all" || s.status === statusFilter) && (cropFilter === "all" || s.crop === cropFilter);
+function latestPerPlant(){ const m = new Map(); for (const s of scans) if (!m.has(s.plant)) m.set(s.plant, s); return [...m.values()]; }
+
+function showView(v){
+  view = VIEWS[v] ? v : "dashboard";
+  $("#title").textContent = VIEWS[view][0]; $("#subtitle").textContent = VIEWS[view][1];
+  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.v === view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  $("#vDashboard").hidden = view !== "dashboard"; $("#vRecent").hidden = view !== "dashboard";
+  $("#vPlants").hidden = view !== "plants"; $("#vHistory").hidden = view !== "history"; $("#vControl").hidden = view !== "control"; $("#vIrrigation").hidden = view !== "irrigation";
+  const lc = $("#liveCard"); lc.hidden = !(view === "dashboard" || view === "live" || view === "control");
+  lc.classList.toggle("big", view === "live");
+  (view === "live" ? $("#slotLive") : view === "control" ? $("#slotControl") : $("#slotDash")).append(lc);
+  render();
+}
+window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
+
+function plantCard(s){
+  const b = el("button", "pc " + s.status); b.setAttribute("aria-label", plantName(s.plant) + ", " + s.name);
+  const img = el("img"); img.src = "/img/" + s.image; img.alt = ""; img.loading = "lazy";
+  const d = el("div"); d.append(el("div","nm",plantName(s.plant)), el("div","", s.crop + ": " + s.name),
+    el("div","muted", pct(s.conf) + " confident, " + ago(s.ts)), pill(s.status));
+  b.append(img, d); b.onclick = () => showPlant(s.plant, s.id); return b;
+}
+
+function render(){
+  const plants = latestPerPlant(), n = k => plants.filter(p => p.status === k).length;
+  const t = $("#tiles"); t.replaceChildren();
+  for (const [cls, label, val, icon] of [["t1","Total plants",plants.length,"🌿"],["t2","Healthy plants",n("healthy"),"✅"],
+      ["t3","Diseases detected",n("diseased"),"⚠️"],["t4","Uncertain",n("uncertain"),"❔"]]){
+    const d = el("div","tile "+cls); d.append(el("small","",label), el("b","",String(val)), el("i","",icon)); t.append(d); }
+  const g = $("#gridRecent"); g.replaceChildren(); plants.slice(0,6).forEach(s => g.append(plantCard(s)));
+  const pf = $("#filters"); pf.replaceChildren();
+  const mk = (key, label) => { const b = el("button","",label); b.setAttribute("aria-pressed", String(statusFilter === key));
+    b.onclick = () => { statusFilter = key; render(); }; pf.append(b); };
+  mk("all","All " + plants.length); for (const k of Object.keys(STATUS)) mk(k, STATUS[k] + " " + n(k));
+  const sel = el("select"); sel.setAttribute("aria-label","Crop");
+  for (const c of ["all","Eggplant","Tomato","Chilli"]){ const o = el("option","",c === "all" ? "All crops" : c); o.value = c; o.selected = c === cropFilter; sel.append(o); }
+  sel.onchange = () => { cropFilter = sel.value; render(); }; pf.append(sel);
+  const grid = $("#grid"); grid.replaceChildren(); plants.filter(keep).forEach(s => grid.append(plantCard(s)));
+  const log = $("#log"); log.replaceChildren();
+  for (const s of scans.slice(0,150)){ const tr = el("tr"); for (const v of [when(s.ts), plantName(s.plant), s.crop, s.name, pct(s.conf)]) tr.append(el("td","",v));
+    const td = el("td"); td.append(pill(s.status)); tr.append(td); log.append(tr); }
+  $("#empty").hidden = scans.length > 0 || !["dashboard", "plants", "history"].includes(view);
+  if (openPlant && $("#dlg").open) fillDialog();
+}
+
+function showPlant(plant, id){ openPlant = plant; shown = id; fillDialog(); if (!$("#dlg").open) $("#dlg").showModal(); }
+function bars(box, top3){ box.replaceChildren();
+  for (const x of top3){ const r = el("div","bar"); r.append(el("div","",x.crop + ": " + x.name), el("div","muted",pct(x.conf)));
+    const b = el("div","b"), i = el("i"); i.style.width = pct(x.conf); b.append(i); r.append(b); box.append(r); } }
+function fillDialog(){
+  const mine = scans.filter(s => s.plant === openPlant); if (!mine.length) return;
+  const cur = mine.find(s => s.id === shown) || mine[0];
+  $("#big").src = "/img/" + cur.image; $("#dTitle").textContent = plantName(openPlant);
+  const r = $("#dRes"); r.replaceChildren(cur.crop + ": " + cur.name + ", " + pct(cur.conf) + " confident  "); r.append(pill(cur.status));
+  bars($("#dBars"), cur.top3);
+  const h = $("#dHist"); h.replaceChildren();
+  for (const s of mine){ const b = el("button"); if (s.id === cur.id) b.setAttribute("aria-current","true");
+    const im = el("img"); im.src = "/img/" + s.image; im.alt = "";
+    b.append(im, el("span","", when(s.ts) + ": " + s.name + ", " + pct(s.conf))); b.onclick = () => { shown = s.id; fillDialog(); }; h.append(b); }
+}
+const closeDlg = () => { $("#dlg").close(); openPlant = null; };
+$("#closeBtn").onclick = closeDlg;
+$("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) closeDlg(); });
+
+async function loadScans(){
+  try { scans = await (await fetch("/api/scans")).json(); render(); } catch (e) {}
+}
+async function loadLive(){
+  try {
+    const d = await (await fetch("/api/live")).json();
+    const on = d.age !== null && d.age < 6;
+    const badge = $("#liveBadge"); badge.textContent = on ? "● Live" : "Offline"; badge.classList.toggle("on", on);
+    $("#robotState").textContent = on ? "Camera online" : (d.ts ? "Camera paused" : "Waiting for the camera");
+    if (d.ts && d.ts !== liveTs){ liveTs = d.ts; $("#liveImg").src = "/live.jpg?" + Math.round(d.ts*1000); $("#liveImg").hidden = false; $("#livePh").hidden = true; }
+    $("#liveWhen").textContent = d.ts ? "Picture taken " + (on ? Math.round(d.age) + " s ago" : ago(d.ts)) : "";
+    const box = $("#liveRes"); box.replaceChildren();
+    box.append(el("h2","","What the model sees"));
+    const lb = $("#liveBox"), r = d.result;
+    if (r && r.box && on){ const b = r.box; lb.style.left = b[0]*100+"%"; lb.style.top = b[1]*100+"%";
+      lb.style.width = b[2]*100+"%"; lb.style.height = b[3]*100+"%"; lb.hidden = false; } else lb.hidden = true;
+    const now = $("#nowBar");
+    if (d.scanning){ now.textContent = "Scanning " + plantName(d.scanning) + " now..."; now.hidden = false; } else now.hidden = true;
+    if (r && r.status === "noleaf") box.append(el("p","res","No leaf in view"), el("p","muted","Aim the camera at a leaf, about 20 to 40 cm away. No disease is shown without a leaf."));
+    else if (r){
+      box.append(el("p","res", r.crop + ": " + r.name)); const p = el("p"); p.append(pill(r.status), " " + pct(r.conf) + " confident"); box.append(p);
+      const b = el("div"); bars(b, r.top3); box.append(b);
+    } else box.append(el("p","muted", d.ts ? "Waiting for the model…" : "Waiting for the first picture."));
+    const ls = scans[0];
+    if (ls && Date.now()/1000 - ls.ts < 120){
+      const w = el("div","lastscan"), im = el("img"); im.src = "/img/" + ls.image; im.alt = "";
+      const t = el("div"); t.append(el("b","", "Last robot scan: " + plantName(ls.plant)), el("div","", ls.crop + ": " + ls.name + ", " + pct(ls.conf) + " "), pill(ls.status));
+      w.append(im, t); box.append(w);
+    }
+  } catch (e) { $("#robotState").textContent = "Laptop server not reachable"; }
+}
+let pin = sessionStorage.getItem("pmrpin") || "";
+async function send(name, args){
+  const go = async () => fetch("/api/robot/cmd", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({cmd:name, args:args||{}, pin})});
+  let r = await go();
+  if (r.status === 403){ pin = prompt("Enter the robot PIN") || ""; sessionStorage.setItem("pmrpin", pin); if (!pin) return; r = await go(); }
+  if (!r.ok){ const d = await r.json().catch(() => ({})); alert(d.error || "The command was not accepted"); }
+  loadRobot();
+}
+const SAFE = "Clear the area around the robot and keep a hand near the battery switch.\n\nGo?";
+$("#btnStart").onclick = () => { if (confirm(SAFE)) send("start_replay", {leaf:$("#optLeaf").checked, lidar:$("#optLidar").checked}); };
+$("#btnTeach").onclick = () => { if (confirm(SAFE)) send("teach_start", {leaf:$("#optLeaf").checked, lidar:$("#optLidar").checked}); };
+$("#btnStop").onclick = $("#stopBtn").onclick = () => send("stop");
+$("#btnDone").onclick = () => send("teach_done");
+$("#btnPreview").onclick = () => send("preview_start");
+$("#btnRoute").onclick = () => send("make_route", {plants:+$("#rPlants").value, drive:+$("#rDrive").value, side:$("#rSide").value});
+$("#pad").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const t = b.dataset.t;
+  send("teach_cmd", {text: (t === "f" || t === "b") ? t + " " + $("#tSecs").value : t}); });
+
+async function loadRobot(){
+  try {
+    const d = await (await fetch("/api/robot")).json(), st = d.status || {};
+    const run = !!(d.online && st.running), teach = !!(run && st.teach);
+    $("#agentDot").classList.toggle("on", d.online);
+    $("#agentText").textContent = !d.online ? "Robot agent not connected" : run ? "Robot busy: " + st.job : "Robot connected, idle";
+    $("#agentHelp").hidden = d.online;
+    $("#btnStart").disabled = !d.online || run || !st.route;
+    $("#btnTeach").disabled = !d.online || run; $("#btnRoute").disabled = !d.online || run; $("#btnPreview").disabled = !d.online || run;
+    $("#btnStop").disabled = !run; $("#btnDone").disabled = !teach;
+    document.querySelectorAll("#pad button").forEach(b => b.disabled = !teach);
+    $("#stopBtn").hidden = !run;
+    $("#routeText").textContent = d.online ? (st.route ? "A route is saved on the robot." : "No route yet: create one or teach one first.") : "";
+    const lg = $("#logBox"), near = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 30;
+    lg.textContent = (d.log || []).join("\n"); if (near) lg.scrollTop = lg.scrollHeight;
+  } catch (e) {}
+}
+async function sendIrr(cmd, ml){
+  const go = async () => fetch("/api/irrigation/cmd", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({cmd, ml, pin})});
+  let r = await go();
+  if (r.status === 403){ pin = prompt("Enter the PIN") || ""; sessionStorage.setItem("pmrpin", pin); if (!pin) return; r = await go(); }
+  if (!r.ok){ const d = await r.json().catch(() => ({})); alert(d.error || "The command was not accepted"); }
+  loadIrr();
+}
+$("#irrGo").onclick = () => { const ml = +$("#irrMl").value; if (ml >= 1000 && !confirm("Water " + ml + " mL now?")) return; sendIrr("water", ml); };
+$("#irrStop").onclick = () => sendIrr("stop");
+$("#irrAuto").onchange = e => sendIrr(e.target.checked ? "auto_on" : "auto_off");
+$("#irrPresets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) $("#irrMl").value = b.dataset.ml; });
+const num = (x, d) => typeof x === "number" ? x.toFixed(d || 0) : "–";
+async function loadIrr(){
+  try {
+    const d = await (await fetch("/api/irrigation")).json(), v = d.data || {}, st = v.state;
+    $("#irrDot").classList.toggle("on", d.online);
+    $("#irrText").textContent = !d.online ? "Irrigation node not connected" : st === "watering" ? "Watering now"
+      : st === "manual" ? "The manual override switch is ON" : "Irrigation node connected, idle";
+    $("#irrHelp").hidden = d.online;
+    const t = $("#irrTiles"); t.replaceChildren();
+    const low = d.online && v.level === 0;
+    const air = typeof v.temp === "number" && v.temp > -50 ? num(v.temp, 1) + "°C, " + num(v.hum) + "%" : "–";
+    const act = !d.online ? "–" : st === "watering" ? "Watering" : st === "manual" ? "Manual" : "Idle";
+    for (const [cls, label, val, icon] of [["t2","Soil moisture", d.online ? num(v.soil) + "%" : "–","🌱"],
+        [low ? "t3" : "t1","Water tank", !d.online ? "–" : v.level === -1 ? "No sensor" : low ? "LOW" : "OK","🛢️"], ["t4","Air", air,"🌡️"], ["t1","Valve and pump", act,"💧"]]){
+      const x = el("div","tile " + cls), b = el("b","",val); if (val.length > 6) b.style.fontSize = "1.4rem";
+      x.append(el("small","",label), b, el("i","",icon)); t.append(x); }
+    const busy = st === "watering" || st === "manual";
+    $("#irrGo").disabled = !d.online || busy; $("#irrStop").disabled = !d.online;
+    if (document.activeElement !== $("#irrAuto")) $("#irrAuto").checked = v.auto === 1;
+    const p = $("#irrProg"); p.replaceChildren();
+    if (st === "watering"){ const tgt = v.target || 1, ml = v.ml || 0;
+      p.append(el("div","", "Watering " + ml + " of " + tgt + " mL (" + (v.src || "") + ")"));
+      const b = el("div","bar"), bb = el("div","b"), i = el("i"); i.style.width = Math.min(100, 100 * ml / tgt) + "%"; bb.append(i); b.append(bb); p.append(b);
+    } else p.append(el("div","", st === "manual" ? "Manual override is on: valve and pump run while the switch is ON." : "Not watering."));
+    const ev = $("#irrEvents"); ev.replaceChildren();
+    for (const e of (d.events || []).slice().reverse()) ev.append(el("div","", when(e.ts) + ": " + e.text));
+    if (!(d.events || []).length) ev.append("Nothing yet.");
+  } catch (e) {}
+}
+showView(location.hash.slice(1)); loadScans(); loadLive(); loadRobot(); loadIrr();
+setInterval(() => { if (!document.hidden) loadIrr(); }, 1500);
+setInterval(() => { if (!document.hidden) loadRobot(); }, 1500);
+setInterval(() => { if (!document.hidden) loadScans(); }, 3000);
+setInterval(() => { if (!document.hidden) loadLive(); }, 1000);
+</script>
+</body>
+</html>

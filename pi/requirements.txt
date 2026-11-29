@@ -1,0 +1,9 @@
+# On Raspberry Pi OS (64-bit), inside a venv
+opencv-python
+numpy
+pyserial
+rplidar-roboticia
+# Optional: offline classifier on the Pi
+ncnn
+# Optional: LiDAR mapping (pi/ scripts that import breezyslam)
+# pip install git+https://github.com/simondlevy/BreezySLAM.git#subdirectory=python
